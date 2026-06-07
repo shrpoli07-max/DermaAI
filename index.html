@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DermaAI - Skin Disease Diagnostic Engine</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="background-overlay"></div>
+    <div class="noise-overlay"></div>
+    
+    <header>
+        <div class="logo">
+            <i class="fa-solid fa-shield-virus"></i>
+            <span>DermaAI</span>
+        </div>
+        <div class="header-right">
+            <div id="auth-controls" class="hidden">
+                <span id="user-greeting">Welcome, Researcher</span>
+                <button id="logout-btn" class="secondary-btn small-btn">Logout</button>
+            </div>
+            <button id="theme-toggle" class="icon-btn">
+                <i class="fa-solid fa-sun light-icon"></i>
+                <i class="fa-solid fa-moon dark-icon"></i>
+            </button>
+        </div>
+    </header>
+
+    <main class="container">
+        
+        <!-- Login State -->
+        <section id="login-view" class="view active">
+            <div class="login-container">
+                <div class="card login-card">
+                    <div class="login-header">
+                        <i class="fa-solid fa-shield-virus" style="font-size: 2.5rem; color: var(--primary-color); margin-bottom: 1rem;"></i>
+                        <h2>DermaAI System Login</h2>
+                        <p>Authenticate to securely access the neural diagnostic tools.</p>
+                    </div>
+                    <form id="login-form">
+                        <div class="input-group">
+                            <i class="fa-solid fa-user"></i>
+                            <input type="text" id="username" placeholder="Researcher ID / Email" required>
+                        </div>
+                        <div class="input-group">
+                            <i class="fa-solid fa-lock"></i>
+                            <input type="password" id="password" placeholder="Password" required>
+                        </div>
+                        <button type="submit" class="primary-btn full-width mt-4" style="border-radius: 12px; padding: 1rem;">
+                            Secure Login <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- Dashboard Wrap -->
+        <div id="dashboard-wrap" class="hidden">
+            <aside class="sidebar">
+                <div class="recent-scans">
+                    <h3 style="margin-bottom: 1.5rem; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 1rem;"><i class="fa-solid fa-database"></i> Scan Archive</h3>
+                    <ul class="scan-history" id="scan-history-list">
+                        <li id="empty-archive-msg" style="opacity: 0.5; font-style: italic; border: none; background: transparent; justify-content: center; cursor: default;">No scans archived yet.</li>
+                    </ul>
+                </div>
+            </aside>
+            <div class="dashboard-content">
+
+                <!-- Upload State -->
+                <section id="upload-view" class="view hidden">
+            <div class="hero-text">
+                <h1>DermaAI - Skin Disease Diagnostic Engine</h1>
+                <p>Upload a clear image of the affected skin area for an advanced neural deep-scan.</p>
+            </div>
+
+            <div class="upload-box" id="drop-zone">
+                <input type="file" id="file-input" accept="image/*" hidden>
+                <div class="upload-content">
+                    <div class="upload-icon-wrapper">
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                    </div>
+                    <h3>Drag & Drop Image Here</h3>
+                    <p>or click to browse your files (JPG, PNG)</p>
+                </div>
+            </div>
+            
+            <div id="file-selected-actions" class="hidden">
+                 <p id="file-name-display"></p>
+                 <button id="start-scan-btn" class="primary-btn">
+                     <i class="fa-solid fa-microscope"></i> Start Neural Scan
+                 </button>
+                 <button id="cancel-upload-btn" class="secondary-btn">Cancel</button>
+            </div>
+        </section>
+
+        <!-- Scanning State -->
+        <section id="scanning-view" class="view hidden">
+            <div class="scanning-container">
+                <div class="scan-image-preview">
+                    <img id="scanning-preview-img" src="" alt="Scanning Target">
+                    <div class="scan-line"></div>
+                </div>
+                <h2>Analyzing Subject...</h2>
+                <p>Processing neural network features and generating Grad-CAM heatmaps.</p>
+                <div class="progress-bar-container mt-4">
+                    <div class="progress-bar" id="scan-progress"></div>
+                </div>
+                <p id="scan-status" style="margin-top: 1rem; font-weight: 500; text-align: center; transition: all 0.3s;"></p>
+            </div>
+        </section>
+
+        <!-- Results State -->
+        <section id="results-view" class="view hidden">
+            <div class="results-layout">
+                <!-- Visuals Column -->
+                <div class="visuals-column">
+
+                    <div class="card image-card">
+                        <div class="image-tabs">
+                            <button class="tab-btn active" data-target="overlay-img">AI Heatmap</button>
+                            <button class="tab-btn" data-target="original-img">Original</button>
+                        </div>
+                        <div class="image-container">
+                            <img id="overlay-img" src="" alt="Grad-CAM Overlay" class="active">
+                            <img id="original-img" src="" alt="Original Image">
+                        </div>
+                        <div class="heatmap-legend">
+                            <span>Low Activation</span>
+                            <div class="gradient-bar"></div>
+                            <span>High Activation</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Analysis Column -->
+                <div class="report-column">
+                    <div class="card diagnostic-card">
+                        <div class="card-header">
+                            <i class="fa-solid fa-file-medical"></i>
+                            <h2>Diagnostic Summary</h2>
+                        </div>
+                        <div class="result-highlight">
+                            <h3 id="res-label">Infection Type</h3>
+                            <p id="res-subtype" class="subtype">Clinical Sub-type</p>
+                        </div>
+
+                        <div class="metrics-grid" style="grid-template-columns: repeat(3, 1fr) !important; gap: 0.6rem;">
+                            <div class="metric-box">
+                                <span class="metric-label" style="font-size: 0.65rem;">Raw Confidence</span>
+                                <span class="metric-value" id="res-raw-confidence" style="font-size: 1.1rem; color: var(--text-secondary); font-weight: 700;">0%</span>
+                            </div>
+                            <div class="metric-box" style="border: 1px solid rgba(59, 130, 246, 0.4); background: rgba(59, 130, 246, 0.05);">
+                                <span class="metric-label" style="font-size: 0.65rem; color: var(--primary-color); font-weight: 600;">Calibrated Confidence</span>
+                                <span class="metric-value" id="res-confidence" style="font-size: 1.1rem; color: var(--primary-color); font-weight: 700;">0%</span>
+                            </div>
+                            <div class="metric-box" id="res-severity-card">
+                                <span class="metric-label" style="font-size: 0.65rem;">Risk Assessment</span>
+                                <span class="metric-value" id="res-severity-level" style="font-size: 1.1rem;">Low</span>
+                            </div>
+                        </div>
+                        
+                        <div class="severity-tracker">
+                             <div class="tracker-header">
+                                 <span>Severity Intensity Index</span>
+                                 <span id="res-severity-score">0/100</span>
+                             </div>
+                             <div class="tracker-bar-bg">
+                                 <div class="tracker-bar-fill" id="res-severity-bar"></div>
+                             </div>
+                        </div>
+
+                        <!-- Clinical Assessment Notes -->
+                        <div id="clinical-explanation-box" style="background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.06); padding: 1rem; border-radius: 12px; margin-top: 1rem;">
+                            <strong style="color: var(--primary-color); font-size: 0.85rem; display: block; margin-bottom: 0.4rem;"><i class="fa-solid fa-user-doctor"></i> Clinical Assessment Notes</strong>
+                            <p id="res-explanation" style="font-size: 0.85rem; line-height: 1.5; color: var(--text-secondary); margin: 0;">No assessment notes generated.</p>
+                        </div>
+                        
+                        <!-- Top-5 Alternate Possibilities -->
+                        <div class="top-predictions-section" style="margin-top: 1.5rem; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); padding: 1.25rem; border-radius: 12px;">
+                            <h3 style="font-size: 0.95rem; margin-top: 0; margin-bottom: 0.75rem; color: var(--text-primary); display: flex; align-items: center; gap: 0.5rem;"><i class="fa-solid fa-list-check" style="color: var(--primary);"></i> Top-5 Alternate Possibilities</h3>
+                            <ul id="top-predictions-list" style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.6rem;">
+                                <!-- Dynamically populated by JS -->
+                            </ul>
+                        </div>
+                        
+                        <div id="emergency-alert" class="alert-box emergency hidden">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                            <div class="alert-content">
+                                <strong>EMERGENCY ALERT</strong>
+                                <span>High/Medium severity detected. Please seek medical help immediately.</span>
+                            </div>
+                        </div>
+                        <div id="success-alert" class="alert-box success hidden">
+                            <i class="fa-solid fa-circle-check"></i>
+                            <div class="alert-content">
+                                <strong>SYSTEM CHECK</strong>
+                                <span>No abnormalities found. Skin is healthy.</span>
+                            </div>
+                        </div>
+ 
+                        <hr class="divider">
+ 
+                        <div class="guidance-section">
+                            <h3><i class="fa-solid fa-clipboard-list"></i> Guidance & Precautions</h3>
+                            <div class="info-box action">
+                                <strong>Action Plan:</strong> <span id="res-guidance">...</span>
+                            </div>
+                            <div class="info-box caution">
+                                <strong>Safety Tip:</strong> <span id="res-precaution">...</span>
+                            </div>
+                        </div>
+                        
+                        <hr class="divider">
+                        
+                        <div class="card database-match-card" id="db-match-card" style="background: rgba(0,0,0,0.2); margin-top: 1.5rem; padding: 1.5rem; border-radius: 12px; border: 1px solid rgba(59, 130, 246, 0.3);">
+                            <h3 style="font-size: 1.1rem; color: var(--primary-color); display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem;"><i class="fa-solid fa-earth-americas"></i> Global Database Cross-Reference</h3>
+                            
+                            <div id="db-loading" style="text-align: center; padding: 1rem; color: var(--text-secondary);">
+                                <i class="fa-solid fa-spinner fa-spin" style="font-size: 1.5rem; margin-bottom: 0.5rem; display: block;"></i>
+                                Querying Validation API (<span id="api-scanned-count">0</span> records...)
+                            </div>
+                            
+                            <div id="db-results" class="hidden">
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
+                                    <div style="font-size: 0.85rem; color: var(--text-secondary);">Database: Kaggle Open Datasets</div>
+                                    <div style="font-size: 0.85rem; color: var(--success); font-weight: bold;"><i class="fa-solid fa-check"></i> <span id="db-similarity">98.4%</span> Visual Match</div>
+                                </div>
+                                <div style="display: flex; gap: 1rem; margin-bottom: 1.25rem;">
+                                    <div style="flex: 1; text-align: center;">
+                                        <div style="width: 100%; aspect-ratio: 1; border-radius: 8px; overflow: hidden; background: #000; border: 1px solid var(--card-border);">
+                                            <img id="db-match-img" src="" style="width: 100%; height: 100%; object-fit: cover;">
+                                        </div>
+                                        <div style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 0.5rem;"><i class="fa-solid fa-magnifying-glass"></i> Closest Dataset Match</div>
+                                    </div>
+                                    <div style="flex: 1.5; font-size: 0.9rem; line-height: 1.6; color: var(--text-secondary); border-left: 3px solid var(--primary-color); padding-left: 1rem; display: flex; align-items: center;" id="db-extract">
+                                        Loading clinical definition...
+                                    </div>
+                                </div>
+                                
+                                <!-- Top 5 similar thumbnails list -->
+                                <div style="margin-top: 1.25rem; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 1rem;">
+                                    <h4 style="font-size: 0.85rem; color: var(--text-primary); margin-top: 0; margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.4rem;"><i class="fa-solid fa-images" style="color: var(--primary-color);"></i> Top 5 Similar Database Cases</h4>
+                                    <div id="similarity-matches-grid" style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.4rem;">
+                                        <!-- Will be dynamically populated by JS with 5 cards -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <button id="new-scan-btn" class="primary-btn full-width mt-4">
+                            <i class="fa-solid fa-rotate-right"></i> Conduct New Scan
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+            </div> <!-- End Dashboard Content -->
+        </div> <!-- End Dashboard Wrap -->
+
+    </main>
+    <script src="app.js"></script>
+</body>
+</html>

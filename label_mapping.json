@@ -1,0 +1,26 @@
+{
+    "classes": [
+        "Athlete's Foot",
+        "Atopic Dermatitis",
+        "Basal Cell Carcinoma",
+        "Benign Keratosis",
+        "Burns",
+        "Cellulitis",
+        "Chickenpox",
+        "Cutaneous Larva Migrans",
+        "Eczema",
+        "Healthy Skin",
+        "Impetigo",
+        "Melanocytic Nevi",
+        "Melanoma",
+        "Nail Fungus",
+        "Psoriasis",
+        "Ringworm",
+        "Seborrheic Keratosis",
+        "Shingles",
+        "Warts"
+    ],
+    "temperature": 0.15498826170863897,
+    "raw_ece": 0.5674033568677854,
+    "calibrated_ece": 0.07221431446698857
+}

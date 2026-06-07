@@ -1,0 +1,3 @@
+@echo off
+echo Redirecting to the Enhanced Clinical Dashboard App...
+call "%~dp0run.bat"
