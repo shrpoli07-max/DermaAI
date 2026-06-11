@@ -273,8 +273,8 @@ function populateResults(data) {
     const sevScoreEl = document.getElementById('res-severity-score');
     const sevBarEl = document.getElementById('res-severity-bar');
     
-    if (data.confidence < 70) {
-        sevScoreEl.textContent = "Insufficient confidence for severity assessment";
+    if (data.severity_score === 0) {
+        sevScoreEl.textContent = "0/100";
         sevBarEl.style.width = "0%";
         sevBarEl.style.background = 'rgba(255,255,255,0.1)';
     } else {
